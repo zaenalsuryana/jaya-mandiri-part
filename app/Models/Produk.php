@@ -24,14 +24,14 @@ class Produk extends Model
     {
         static::creating(function ($produk) {
             if (empty($produk->slug) && !empty($produk->nama_produk)) {
-                $produk->slug = Str::slug(produk->nama_produk) . '-' . Str::loer(Str::random(4));
+                $produk->slug = Str::slug(produk->nama_produk) . '-' . Str::lower(Str::random(4));
             }
         });
     }
 
     public function kategori()
     {
-        return $this->belongsTo(Merek::class);
+        return $this->belongsTo(Kategori::class);
     }
 
     public function merek()

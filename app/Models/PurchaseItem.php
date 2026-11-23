@@ -11,7 +11,7 @@ class PurchaseItem extends Model
 
     protected $fillable = [
         'purchase_id',
-        'product_id',
+        'varian_produk_id',
         'jumlah',
         'harga_beli',
         'subtotal',
@@ -20,5 +20,10 @@ class PurchaseItem extends Model
     public function purchase()
     {
         return $this->belongsTo(Purchase::class);
+    }
+
+    public function varianProduk()
+    {
+        return $this->belongsTo(VarianProduk::class);
     }
 }
