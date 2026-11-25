@@ -391,6 +391,12 @@ class SaleResource extends Resource
                     ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('print')
+                    ->label('Cetak Nota')
+                    ->icon('heroicon-o-printer')
+                    ->color('success')
+                    ->url(fn (Sale $record): string => route('sales.print', $record))
+                    ->openUrlInNewTab(),
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
