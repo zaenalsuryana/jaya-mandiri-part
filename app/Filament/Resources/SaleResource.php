@@ -397,6 +397,36 @@ class SaleResource extends Resource
                     ->color('success')
                     ->url(fn (Sale $record): string => route('sales.print', $record))
                     ->openUrlInNewTab(),
+
+                Tables\Actions\Action::make('markAsPaid')
+                    ->label('Lunasi')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('warning')
+                    ->visible(fn (Sale $record): bool => in_array($record->status_pembayaran, ['UNPAID', 'PARTIAL']) && $record->status === 'COMPLETED')
+                    ->requiresConfirmation()
+                    ->modalHeading('Konfirmasi Pelunasan Piutang')
+                    ->modalDescription(fn (Sale $record): string => "Tandai nota {$record->kode_invoice} sebesar Rp " . number_format($record->total_harga, 0, ',', '.') . " sebagai LUNAS?")
+                    ->form([
+                        Forms\Components\Select::make('metode_pembayaran')
+                            ->label('Metode Pelunasan')
+                            ->options([
+                                'CASH' => 'Tunai (Cash)',
+                                'TRANSFER' => 'Transfer Bank',
+                                'QRIS' => 'QRIS',
+                            ])
+                            ->default('CASH')
+                            ->required(),
+                    ])
+                    ->action(function (Sale $record, array $data): void {
+                        $record->update([
+                            'status_pembayaran' => 'PAID',
+                            'metode_pembayaran' => $data['metode_pembayaran'],
+                            'jumlah_bayar' => $record->total_harga,
+                            'kembalian' => 0,
+                        ]);
+                    })
+                    ->successNotificationTitle('Piutang nota berhasil dilunasi'),
+
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
