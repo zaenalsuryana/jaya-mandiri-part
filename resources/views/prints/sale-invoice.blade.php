@@ -4,23 +4,35 @@
     <meta charset="UTF-8">
     <title>Nota {{ $sale->kode_invoice }}</title>
     <style>
+        @page {
+            size: 58mm auto;
+            margin: 0mm;
+        }
         body {
             font-family: 'Courier New', Courier, monospace;
-            font-size: 12px;
+            font-size: 9px;
+            line-height: 1.25;
             color: #000;
-            max-width: 320px;
+            width: 50mm;
+            max-width: 50mm;
             margin: 0 auto;
-            padding: 12px;
+            padding: 2mm 2mm 2mm 8mm;
+            box-sizing: border-box;
         }
         .center { text-align: center; }
         .right { text-align: right; }
         .bold { font-weight: bold; }
-        .line { border-top: 1px dashed #000; margin: 8px 0; }
+        .line { border-top: 1px dashed #000; margin: 4px 0; }
         table { width: 100%; border-collapse: collapse; }
-        td { vertical-align: top; padding: 2px 0; }
+        td { vertical-align: top; padding: 1px 0; }
         @media print {
             .no-print { display: none; }
-            body { margin: 0; padding: 4px; }
+            body {
+                width: 50mm;
+                max-width: 50mm;
+                margin: 0;
+                padding: 1mm 2mm 1mm 8mm;
+            }
         }
     </style>
 </head>
@@ -30,7 +42,7 @@
     </div>
 
     <div class="center">
-        <div class="bold" style="font-size: 15px;">JAYA MANDIRI PART</div>
+        <div class="bold" style="font-size: 11px;">JAYA MANDIRI PART</div>
         <div>Toko Sparepart & Aksesoris Motor</div>
     </div>
 
@@ -75,8 +87,8 @@
             </tr>
             @if ($item->diskon_item > 0)
                 <tr>
-                    <td style="font-size: 11px;">&nbsp;&nbsp;Diskon Item</td>
-                    <td class="right" style="font-size: 11px;">-Rp {{ number_format($item->diskon_item, 0, ',', '.') }}</td>
+                    <td style="font-size: 8px;">&nbsp;&nbsp;Diskon Item</td>
+                    <td class="right" style="font-size: 8px;">-Rp {{ number_format($item->diskon_item, 0, ',', '.') }}</td>
                 </tr>
             @endif
         @endforeach
@@ -95,7 +107,7 @@
                 <td class="right">-Rp {{ number_format($sale->diskon, 0, ',', '.') }}</td>
             </tr>
         @endif
-        <tr class="bold" style="font-size: 13px;">
+        <tr class="bold" style="font-size: 10px;">
             <td>GRAND TOTAL</td>
             <td class="right">Rp {{ number_format($sale->total_harga, 0, ',', '.') }}</td>
         </tr>
@@ -111,7 +123,7 @@
 
     <div class="line"></div>
 
-    <div class="center" style="font-size: 11px;">
+    <div class="center" style="font-size: 8px;">
         <div>Kasir: {{ $sale->user?->name ?? 'Admin' }}</div>
         <div style="margin-top: 4px;">Terima kasih atas kunjungan Anda!</div>
         <div>Barang yang sudah dibeli tidak dapat ditukar kecuali ada perjanjian.</div>
