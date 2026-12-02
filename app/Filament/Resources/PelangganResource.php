@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class PelangganResource extends Resource
 {
@@ -18,8 +19,20 @@ class PelangganResource extends Resource
     protected static ?string $navigationGroup = 'Data Master';
     protected static ?string $modelLabel = 'Pelanggan & Bengkel';
 
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
     public static function form(Form $form): Form
     {
+        $isOwner = fn (): bool => auth()->user()?->isOwner() ?? false;
+
         return $form
             ->schema([
                 Forms\Components\Section::make('Informasi Utama')
@@ -54,6 +67,8 @@ class PelangganResource extends Resource
                             ])
                             ->required()
                             ->default('RETAIL')
+                            ->disabled(fn (): bool => ! $isOwner())
+                            ->dehydrated()
                             ->label('Tingkat Harga'),
                         Forms\Components\Select::make('status')
                             ->options([
@@ -62,10 +77,14 @@ class PelangganResource extends Resource
                                 'SUSPENDED' => 'Ditangguhkan',
                             ])
                             ->required()
-                            ->default('ACTIVE'),
+                            ->default('ACTIVE')
+                            ->disabled(fn (): bool => ! $isOwner())
+                            ->dehydrated(),
                         Forms\Components\Toggle::make('is_default')
                             ->label('Jadikan "Pelanggan Umum" Bawaan Kasir')
-                            ->default(false),
+                            ->default(false)
+                            ->disabled(fn (): bool => ! $isOwner())
+                            ->dehydrated(),
                     ])->columns(3),
 
                 Forms\Components\Section::make('Data Kredit & Tagihan (Khusus Bengkel)')
@@ -74,12 +93,16 @@ class PelangganResource extends Resource
                             ->numeric()
                             ->default(0)
                             ->suffix('Hari')
+                            ->disabled(fn (): bool => ! $isOwner())
+                            ->dehydrated()
                             ->label('Lama Tempo Bayar'),
                         Forms\Components\TextInput::make('batas_kredit')
                             ->numeric()
                             ->default(0)
                             ->prefix('Rp')
                             ->step(10000)
+                            ->disabled(fn (): bool => ! $isOwner())
+                            ->dehydrated()
                             ->label('Batas Maksimal Kasbon / Kredit'),
                         Forms\Components\TextInput::make('npwp')
                             ->maxLength(255)

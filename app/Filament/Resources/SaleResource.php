@@ -13,6 +13,7 @@ use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class SaleResource extends Resource
 {
@@ -29,6 +30,21 @@ class SaleResource extends Resource
     protected static ?string $pluralModelLabel = 'Penjualan';
 
     protected static ?int $navigationSort = 2;
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
 
     public static function form(Form $form): Form
     {
@@ -391,6 +407,7 @@ class SaleResource extends Resource
                     ]),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\Action::make('print')
                     ->label('Cetak Nota')
                     ->icon('heroicon-o-printer')

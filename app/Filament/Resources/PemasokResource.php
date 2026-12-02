@@ -18,6 +18,11 @@ class PemasokResource extends Resource
     protected static ?string $navigationGroup = 'Data Master';
     protected static ?string $modelLabel = 'Pemasok (Supplier)';
 
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
     public static function form(Form $form): Form
     {
         return $form

@@ -44,7 +44,8 @@ class LowStockAlertWidget extends BaseWidget
 
                 Tables\Columns\TextColumn::make('harga_beli')
                     ->label('Harga Modal')
-                    ->money('IDR', locale: 'id'),
+                    ->money('IDR', locale: 'id')
+                    ->visible(fn (): bool => auth()->user()?->isOwner() ?? false),
 
                 Tables\Columns\TextColumn::make('stok')
                     ->label('Sisa Stok')

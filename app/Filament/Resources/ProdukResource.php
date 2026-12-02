@@ -4,7 +4,6 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProdukResource\Pages;
 use App\Models\Produk;
-use Filament\Forms;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
@@ -16,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class ProdukResource extends Resource
@@ -26,8 +26,30 @@ class ProdukResource extends Resource
     protected static ?string $navigationGroup = 'Katalog';
     protected static ?string $modelLabel = 'Produk';
 
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
     public static function form(Form $form): Form
     {
+        $isOwner = fn (): bool => auth()->user()?->isOwner() ?? false;
+
         return $form
             ->schema([
                 Section::make('Informasi Produk')
@@ -40,7 +62,7 @@ class ProdukResource extends Resource
                             ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state))),
 
                         TextInput::make('slug')
-                            ->label('Sluge (URL)')
+                            ->label('Slug (URL)')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
@@ -60,7 +82,7 @@ class ProdukResource extends Resource
                             ->preload(),
 
                         TextInput::make('nomor_part')
-                            ->label('Nomor Prt / OEM')
+                            ->label('Nomor Part / OEM')
                             ->maxLength(60),
 
                         Select::make('status')
@@ -77,8 +99,8 @@ class ProdukResource extends Resource
                             ->label('Deskripsi Produk')
                             ->columnSpanFull(),
                     ])->columns(2),
-                
-                Section::make('Varian & Harga Proguk (SKU)')
+
+                Section::make('Varian & Harga Produk (SKU)')
                     ->schema([
                         Repeater::make('varianProduks')
                             ->relationship('varianProduks')
@@ -104,7 +126,8 @@ class ProdukResource extends Resource
                                     ->numeric()
                                     ->prefix('Rp')
                                     ->default(0)
-                                    ->required(),
+                                    ->required()
+                                    ->visible($isOwner),
 
                                 TextInput::make('harga_jual')
                                     ->label('Harga Ecer / Jual')
@@ -166,6 +189,7 @@ class ProdukResource extends Resource
                 //
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([

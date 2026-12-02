@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class VarianProdukResource extends Resource
 {
@@ -18,8 +19,30 @@ class VarianProdukResource extends Resource
     protected static ?string $navigationGroup = 'Manajemen Produk';
     protected static ?string $modelLabel = 'Varian Produk (SKU)';
 
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isOwner() ?? false;
+    }
+
     public static function form(Form $form): Form
     {
+        $isOwner = fn (): bool => auth()->user()?->isOwner() ?? false;
+
         return $form
             ->schema([
                 Forms\Components\Section::make('Informasi SKU & Varian')
@@ -45,7 +68,7 @@ class VarianProdukResource extends Resource
                             ->default(0)
                             ->label('Stok Saat Ini'),
                     ])->columns(2),
-                
+
                 Forms\Components\Section::make('Informasi Harga')
                     ->schema([
                         Forms\Components\TextInput::make('harga_beli')
@@ -54,13 +77,16 @@ class VarianProdukResource extends Resource
                             ->minValue(0)
                             ->step(1000)
                             ->prefix('Rp')
-                            ->placeholder('Misal: 150000'),
+                            ->label('Harga Beli / Modal')
+                            ->placeholder('Misal: 150000')
+                            ->visible($isOwner),
                         Forms\Components\TextInput::make('harga_jual')
                             ->required()
                             ->numeric()
                             ->minValue(0)
                             ->step(1000)
                             ->prefix('Rp')
+                            ->label('Harga Ecer / Jual')
                             ->placeholder('Misal: 200000'),
                         Forms\Components\TextInput::make('harga_grosir')
                             ->numeric()
@@ -69,12 +95,14 @@ class VarianProdukResource extends Resource
                             ->prefix('Rp')
                             ->label('Harga Grosir (Opsional)')
                             ->placeholder('Misal: 190000'),
-                    ])->columns(3)
+                    ])->columns(3),
             ]);
     }
 
     public static function table(Table $table): Table
     {
+        $isOwner = fn (): bool => auth()->user()?->isOwner() ?? false;
+
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('produk.nama_produk')
@@ -99,16 +127,25 @@ class VarianProdukResource extends Resource
                         default => 'success',
                     })
                     ->label('Stok'),
-                Tables\Columns\TextColumn::make('harga_jual')
-                    ->numeric()
+                Tables\Columns\TextColumn::make('harga_beli')
                     ->money('IDR', locale: 'id')
                     ->sortable()
-                    ->label('Harga Jual'),
+                    ->label('Harga Modal')
+                    ->visible($isOwner),
+                Tables\Columns\TextColumn::make('harga_jual')
+                    ->money('IDR', locale: 'id')
+                    ->sortable()
+                    ->label('Harga Ecer'),
+                Tables\Columns\TextColumn::make('harga_grosir')
+                    ->money('IDR', locale: 'id')
+                    ->sortable()
+                    ->label('Harga Grosir'),
             ])
             ->filters([
                 //
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])
