@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -36,7 +37,7 @@ class Sale extends Model
         'is_stock_deducted' => 'boolean',
     ];
 
-    protected static function booted()
+    protected static function booted(): void
     {
         static::creating(function ($sale) {
             if (empty($sale->kode_invoice)) {
@@ -58,22 +59,20 @@ class Sale extends Model
         });
     }
 
-    public function pelanggan()
+    public function pelanggan(): BelongsTo
     {
         return $this->belongsTo(Pelanggan::class);
     }
 
     /**
      * Kasir atau pengguna yang memproses transaksi penjualan.
-     *
-     * @return BelongsTo
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function items()
+    public function items(): HasMany
     {
         return $this->hasMany(SaleItem::class);
     }
