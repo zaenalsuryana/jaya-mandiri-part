@@ -58,6 +58,12 @@ class SaleResource extends Resource
                             ->dehydrated(false)
                             ->placeholder('Otomatis saat disimpan'),
 
+                        // [BARU 1/3] Menampilkan nama kasir pada form buat, detail, maupun edit transaksi
+                        Forms\Components\Placeholder::make('kasir_name')
+                            ->label('Kasir')
+                            ->content(fn (?Sale $record): string => $record?->user?->name ?? auth()->user()?->name ?? '-'),
+                        // [AKHIR BARU 1/3]
+
                         Forms\Components\DateTimePicker::make('tanggal_jual')
                             ->label('Tanggal & Waktu')
                             ->default(now())
@@ -352,6 +358,14 @@ class SaleResource extends Resource
                     ->dateTime('d M Y H:i')
                     ->sortable(),
 
+                // [BARU 2/3] Kolom nama kasir yang memproses transaksi
+                Tables\Columns\TextColumn::make('user.name')
+                    ->label('Kasir')
+                    ->placeholder('-')
+                    ->searchable()
+                    ->sortable(),
+                // [AKHIR BARU 2/3]
+
                 Tables\Columns\TextColumn::make('pelanggan.nama')
                     ->label('Pelanggan')
                     ->default('Pelanggan Umum')
@@ -405,6 +419,14 @@ class SaleResource extends Resource
                         'PARTIAL' => 'Bayar Sebagian',
                         'UNPAID' => 'Belum Lunas / Tempo',
                     ]),
+
+                // [BARU 3/3] Filter transaksi berdasarkan kasir
+                Tables\Filters\SelectFilter::make('user_id')
+                    ->label('Kasir')
+                    ->relationship('user', 'name')
+                    ->searchable()
+                    ->preload(),
+                // [AKHIR BARU 3/3]
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
